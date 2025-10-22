@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DeepBot 🤖 - Chatbot</title>
+    <style>
+        /* Body and background */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #89f7fe, #66a6ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Dark mode */
+        body.dark {
+            background: linear-gradient(135deg, #2c3e50, #4ca1af);
+            color: #f0f0f0;
+        }
+
+        /* Chat container */
+        #chat-container {
+            width: 450px;
+            max-width: 95%;
+            height: 650px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: background-color 0.3s;
+        }
+
+        body.dark #chat-container {
+            background-color: rgba(44, 62, 80, 0.95);
+        }
+
+        /* Header */
+        #chat-header {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #toggle-btn {
+            background: white;
+            color: #4facfe;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+
+        #toggle-btn:hover {
+            background: #f0f0f0;
+        }
+
+        /* Chat box */
+        #chat-box {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-color: #f9faff;
+            transition: background-color 0.3s;
+        }
+
+        body.dark #chat-box {
+            background-color: #34495e;
+        }
+
+        /* Chat bubble */
+        .chat-bubble {
+            max-width: 75%;
+            padding: 12px 18px;
+            border-radius: 25px;
+            word-wrap: break-word;
+            position: relative;
+            font-size: 14px;
+            line-height: 1.4;
+            display: inline-block;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .user {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        body.dark .user {
+            background: linear-gradient(90deg, #1abc9c, #16a085);
+        }
+
+        .bot {
+            background: linear-gradient(90deg, #e1e9f8, #c6def1);
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        body.dark .bot {
+            background: linear-gradient(90deg, #2c3e50, #3a5068);
+            color: #f0f0f0;
+        }
+
+        /* Timestamp */
+        .timestamp {
+            font-size: 10px;
+            color: #888;
+            margin-top: 3px;
+        }
+
+        body.dark .timestamp {
+            color: #bbb;
+        }
+
+        /* Input area */
+        #chat-input {
+            display: flex;
+            padding: 12px;
+            border-top: 1px solid #ddd;
+            background-color: #fff;
+            transition: background-color 0.3s;
+        }
+
+        body.dark #chat-input {
+            background-color: #2c3e50;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 25px;
+            border: 1px solid #ccc;
+            outline: none;
+            font-size: 14px;
+        }
+
+        #send-btn {
+            margin-left: 10px;
+            padding: 12px 20px;
+            background-color: #4facfe;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        #send-btn:hover {
+            background-color: #00f2fe;
+        }
+
+        /* Quick replies */
+        #quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 10px 15px;
+            background: #f0f4f8;
+            transition: background-color 0.3s;
+        }
+
+        body.dark #quick-replies {
+            background-color: #34495e;
+        }
+
+        .quick-btn {
+            background-color: #4facfe;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+
+        body.dark .quick-btn {
+            background-color: #1abc9c;
+        }
+
+        .quick-btn:hover {
+            background-color: #00f2fe;
+        }
+
+        /* Scrollbar styling */
+        #chat-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chat-box::-webkit-scrollbar-thumb {
+            background-color: #4b7bec;
+            border-radius: 3px;
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 500px) {
+            #chat-container {
+                width: 95%;
+                height: 80vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <div id="chat-header">
+            DeepBot 🤖
+            <button id="toggle-btn">🌙 Dark Mode</button>
+        </div>
+        <div id="chat-box"></div>
+        <div id="quick-replies">
+            <div class="quick-btn">What is deep learning?</div>
+            <div class="quick-btn">Types of neural networks</div>
+            <div class="quick-btn">CNN vs RNN</div>
+        </div>
+        <div id="chat-input">
+            <input type="text" id="user-input" placeholder="Ask me about deep learning...">
+            <button id="send-btn">💬 Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById("chat-box");
+        const userInput = document.getElementById("user-input");
+        const sendBtn = document.getElementById("send-btn");
+        const quickReplies = document.querySelectorAll(".quick-btn");
+        const toggleBtn = document.getElementById("toggle-btn");
+
+        let darkMode = false;
+
+        // Toggle Dark Mode
+        toggleBtn.addEventListener("click", () => {
+            darkMode = !darkMode;
+            document.body.classList.toggle("dark", darkMode);
+            toggleBtn.textContent = darkMode ? "☀️ Light Mode" : "🌙 Dark Mode";
+        });
+
+        // Append chat bubble with timestamp
+        function appendMessage(sender, text) {
+            const bubble = document.createElement("div");
+            bubble.className = "chat-bubble " + sender;
+
+            let emoji = sender === "user" ? "🧑" : "🤖";
+            bubble.innerHTML = `${emoji} ${text}`;
+
+            const timestamp = document.createElement("div");
+            timestamp.className = "timestamp";
+            const now = new Date();
+            timestamp.innerText = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            bubble.appendChild(timestamp);
+
+            chatBox.appendChild(bubble);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Simulate bot typing
+        async function botReply(message) {
+            const typingBubble = document.createElement("div");
+            typingBubble.className = "chat-bubble bot";
+            typingBubble.innerText = "🤖 DeepBot is typing...";
+            chatBox.appendChild(typingBubble);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            await new Promise(r => setTimeout(r, 1000 + Math.random() * 1000));
+
+            chatBox.removeChild(typingBubble);
+
+            const response = await fetch("/ask", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message })
+            });
+
+            const data = await response.json();
+            appendMessage("bot", data.response);
+        }
+
+        // Send user message
+        function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+            appendMessage("user", message);
+            userInput.value = "";
+            botReply(message);
+        }
+
+        // Event listeners
+        sendBtn.addEventListener("click", sendMessage);
+        userInput.addEventListener("keypress", function(e) {
+            if (e.key === "Enter") sendMessage();
+        });
+
+        // Quick replies
+        quickReplies.forEach(btn => {
+            btn.addEventListener("click", () => {
+                userInput.value = btn.textContent;
+                sendMessage();
+            });
+        });
+    </script>
+</body>
+</html>
